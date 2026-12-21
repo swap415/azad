@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Sort · Azad</title><style>
+* { box-sizing:border-box }
+:root { --ink:#142622; --muted:#536460; --paper:#fbfbf7; --line:#d9e0d9;
+  --green:#006953; --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+main,header>div { width:min(1120px,92%); margin:auto }
+header { background:var(--ink); color:#fafbf8; padding:17px 0 }
+header>div,.row { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header strong { font:600 24px/1 system-ui,sans-serif; letter-spacing:-1px }
+header small { padding-left:18px; border-left:1px solid #54645f; margin-left:6px; color:#b1e6cf }
+code,.num,pre,small { font-family:var(--mono) }
+small { font-size:12px; text-transform:uppercase; letter-spacing:1.3px; font-weight:600 }
+aside { margin-left:auto; font:12px var(--mono); max-width:52%; color:#cedad5 }
+.intro { padding:40px 0 24px }
+.intro small,.accent,a { color:var(--green) }
+a { text-underline-offset:3px; text-decoration-color:#8daba3 }
+a:hover { text-decoration-color:currentColor }
+h1,h2,h3,p { margin:0 }
+h1 { letter-spacing:-.045em; font:normal clamp(42px,6vw,74px)/1.18 Georgia,serif; margin:4px auto 10px 0 }
+h2 { font-size:24px; letter-spacing:-.7px; line-height:1.35; margin-right:auto }
+h3 { font-size:16px; margin:0 0 10px }
+p { color:var(--muted) }
+.run { display:flex; flex-wrap:wrap; gap:5px 20px; color:var(--muted); font-size:14px }
+.run b { color:var(--ink) }
+.block { margin-bottom:34px }
+.block>.row { margin-bottom:14px }
+.box { border:1px solid var(--line); border-radius:9px; background:white; overflow:hidden }
+.scroll { overflow-x:auto }
+table { width:100%; border-collapse:collapse; text-align:left; font-size:14px }
+th,td { padding:13px 16px; border-bottom:1px solid var(--line); line-height:1.4; vertical-align:middle }
+th { background:#eef1eb; white-space:nowrap; color:var(--muted); font-weight:600; font-size:12px }
+td { max-width:280px; min-width:90px }
+td.rank { min-width:42px; text-align:center; color:var(--muted) }
+td:nth-child(2) { min-width:148px }
+tbody tr:last-child td { border-bottom:0 }
+tbody tr:hover { background:#f5faf6 }
+td i { display:block; font:12px/1.45 system-ui; color:var(--muted); margin-top:3px }
+.num { text-align:right; white-space:nowrap; font-size:13px }
+.elo { font-size:18px; font-weight:bold; color:var(--green) }
+.fine { font-size:13px; margin-top:9px; color:var(--muted); line-height:1.55 }
+.error { color:#963820 }
+.notice { margin:0 0 20px; border-left:3px solid currentColor; padding:6px 16px; background:#fff4e9 }
+.switch { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.switch>h2 { padding-right:20px }
+.switch>input { position:absolute; opacity:0; width:1px; height:1px }
+.switch>label { padding:7px 15px; border-radius:20px; background:white; border:1px solid var(--line);
+  font-size:14px; font-weight:600; cursor:pointer }
+.switch>input:focus-visible+label { outline:3px solid #5487b7; outline-offset:1px }
+.switch>input:checked+label { background:var(--ink); color:white; border-color:var(--ink) }
+.panel { order:1; display:none; width:100%; padding-top:6px }
+.switch>input:checked+label+.panel { display:block }
+.split { display:grid; grid-template-columns:minmax(0,2.1fr) minmax(0,1fr); gap:16px; margin-top:18px }
+.pad { padding:20px 22px }
+.chart { width:100%; display:block; margin:12px 0; font:12px var(--mono); fill:var(--muted) }
+.legend { display:flex; flex-wrap:wrap; gap:6px 20px; font-size:13px }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px }
+dl { margin:0 }
+dt { color:var(--muted); font-size:13px; margin-top:16px }
+dd { margin:3px 0 0; font-weight:600 }
+summary { cursor:pointer; font-weight:600; padding:14px 18px }
+summary span { color:var(--muted); font-weight:400; font-size:13px; margin-left:12px }
+details { margin:10px 0 }
+details[open] summary { border-bottom:1px solid var(--line) }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0 0; font-size:13px;
+   background:#f3f6f3; padding:12px; border-radius:4px }
+.scripts { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin:16px 0 }
+.scripts>* { min-width:0 }
+footer { padding:22px 0 40px; border-top:1px solid var(--line); font-size:13px; color:var(--muted) }
+@media(max-width:760px) {
+ .split,.scripts { grid-template-columns:1fr }
+ .panel .scroll table,.panel tbody { display:block }
+ .panel thead { position:absolute; clip:rect(0 0 0 0) }
+ .panel tr { display:grid; grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);
+   border-bottom:1px solid var(--line); padding:12px 10px; row-gap:8px; align-items:center }
+ .panel td { padding:0; border:0; min-width:0; max-width:none; font-size:13px }
+ .panel td.rank { text-align:left }
+ .panel td:nth-child(2) { min-width:0; padding-right:6px }
+ .panel td:nth-child(3) { text-align:right }
+ .panel td:nth-child(4) { grid-column:2; text-align:left }
+ .panel td.num::before { content:attr(data-label); display:block; font:12px system-ui; color:var(--muted) }
+ .panel td.elo { grid-column:2/-1; text-align:left; font-size:18px }
+ .panel td.elo i { float:right; margin-top:5px }
+ .panel td.elo::before { display:inline; margin-right:8px }
+ .panel td.objective { grid-column:2/-1; text-align:left }
+ .pad { padding:16px }
+ .switch h2 { width:100% }
+ aside { margin:0; max-width:100% }
+ th,td { padding:11px 10px }
+ .intro { padding-top:28px }
+}
+@media print {
+ .switch>label,.switch>input { display:none }
+ .switch>.panel { display:block }
+ .box { break-inside:avoid }
+ .scroll { overflow:visible }
+ body { background:white }
+ td,th { padding:6px; font-size:10px; min-width:auto }
+ header { color:black }
+}
+</style></head>
+<body><header><div>
+<svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
+<path fill="#a5f3d5" d="M0 28 14 2h7L7 28zm11 0 11-20 4 7-7 13zm11 0 6-10 6 10z"/></svg>
+<strong>Azad</strong><small>Benchmark report</small><aside>sort-20261221T222215481587Z</aside>
+</div></header><main>
+<section class="intro"><small>demo · Problem v1</small>
+<div class="row"><h1>Sort</h1><b class="accent">4 / 4 passed</b></div>
+<div class="run"><b>Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz</b><span>Sizes <b>16, 256, 4096, 32768</b></span>
+<span>Cases per size <b>6</b></span>
+<span>Repeats <b>5</b></span>
+<span>Warm-ups <b>3</b></span><span>Seed <b>1717</b></span></div></section>
+<section class="switch block"><h2>Standings</h2><input type='radio' name='mode' id='mode-0' checked>
+                <label for='mode-0'>Cold</label><div class='panel'><div class='box scroll'><table><thead><tr><th scope='col'>#</th><th scope='col'>Solution / model</th><th scope='col'>Language / stack</th><th scope='col'>Time</th><th scope='col'>Peak memory</th><th scope='col'>Elo</th></tr></thead><tbody><tr><td class='rank'>1</td><td><b><a href='#implementation-0'>cpp-sort</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O3</i></td>
+          <td class='num' data-label='Time'>5.01 ms</td>
+          <td class='num' data-label='Peak memory'>1.82 MiB</td>
+          <td class='num elo' data-label='Elo'>2,094<i>95% CI 2,003–2,169</i></td></tr><tr><td class='rank'>2</td><td><b><a href='#implementation-1'>cpp-sort-o0</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O0</i></td>
+          <td class='num' data-label='Time'>8.15 ms</td>
+          <td class='num' data-label='Peak memory'>1.84 MiB</td>
+          <td class='num elo' data-label='Elo'>1,697<i>95% CI 1,662–1,743</i></td></tr><tr><td class='rank'>3</td><td><b><a href='#implementation-3'>py-sort</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · list.sort</i></td>
+          <td class='num' data-label='Time'>29.9 ms</td>
+          <td class='num' data-label='Peak memory'>7.80 MiB</td>
+          <td class='num elo' data-label='Elo'>1,196<i>95% CI 1,141–1,248</i></td></tr><tr><td class='rank'>4</td><td><b><a href='#implementation-2'>py-heap</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · heapq</i></td>
+          <td class='num' data-label='Time'>31.4 ms</td>
+          <td class='num' data-label='Peak memory'>7.88 MiB</td>
+          <td class='num elo' data-label='Elo'>1,013<i>95% CI 935–1,096</i></td></tr></tbody></table></div><p class='fine'>Time and memory average case medians by size. Elo intervals reflect variation across cases.</p><div class='split'><div class='box pad'><h3>Time by input size · cold</h3>
+         <p class='fine'>Median of case medians. Log time scale. Sizes are evenly spaced.</p>
+         <svg class='chart' viewBox='0 0 670 210' role='img' aria-label='Median time by input size on a logarithmic time axis'><path d='M82 16H640' stroke='#d9e0d9'/><text x='73' y='20' text-anchor='end'>45.6 ms</text><path d='M82 56H640' stroke='#d9e0d9'/><text x='73' y='60' text-anchor='end'>22.9 ms</text><path d='M82 96H640' stroke='#d9e0d9'/><text x='73' y='100' text-anchor='end'>11.5 ms</text><path d='M82 136H640' stroke='#d9e0d9'/><text x='73' y='140' text-anchor='end'>5.76 ms</text><path d='M82 176H640' stroke='#d9e0d9'/><text x='73' y='180' text-anchor='end'>2.89 ms</text><text x='90.0' y='200' text-anchor='middle'>16</text><text x='268.0' y='200' text-anchor='middle'>256</text><text x='446.0' y='200' text-anchor='middle'>4096</text><text x='624.0' y='200' text-anchor='middle'>32768</text><path d='M90.00,171.51L268.00,176.00L446.00,161.24L624.00,113.35' fill='none' stroke='#00735d' stroke-width='2.3'/><circle cx='90.00' cy='171.51' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 16 · 3.12 ms</title></circle><circle cx='268.00' cy='176.00' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 256 · 2.89 ms</title></circle><circle cx='446.00' cy='161.24' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 4096 · 3.73 ms</title></circle><circle cx='624.00' cy='113.35' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 32768 · 8.51 ms</title></circle><path d='M90.00,172.04L268.00,168.43L446.00,144.19L624.00,60.09' fill='none' stroke='#b1451f' stroke-width='2.3'/><circle cx='90.00' cy='172.04' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 16 · 3.09 ms</title></circle><circle cx='268.00' cy='168.43' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 256 · 3.29 ms</title></circle><circle cx='446.00' cy='144.19' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 4096 · 5 ms</title></circle><circle cx='624.00' cy='60.09' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 32768 · 21.3 ms</title></circle><path d='M90.00,47.74L268.00,54.30L446.00,45.36L624.00,22.73' fill='none' stroke='#3d57b7' stroke-width='2.3'/><circle cx='90.00' cy='47.74' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 16 · 26.4 ms</title></circle><circle cx='268.00' cy='54.30' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 256 · 23.5 ms</title></circle><circle cx='446.00' cy='45.36' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 4096 · 27.5 ms</title></circle><circle cx='624.00' cy='22.73' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 32768 · 40.6 ms</title></circle><path d='M90.00,50.37L268.00,49.70L446.00,48.20L624.00,16.00' fill='none' stroke='#903f78' stroke-width='2.3'/><circle cx='90.00' cy='50.37' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 16 · 25.2 ms</title></circle><circle cx='268.00' cy='49.70' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 256 · 25.5 ms</title></circle><circle cx='446.00' cy='48.20' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 4096 · 26.2 ms</title></circle><circle cx='624.00' cy='16.00' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 32768 · 45.6 ms</title></circle></svg><div class='legend'><span><b class='dot' style='background:#00735d'></b>cpp-sort</span><span><b class='dot' style='background:#b1451f'></b>cpp-sort-o0</span><span><b class='dot' style='background:#3d57b7'></b>py-sort</span><span><b class='dot' style='background:#903f78'></b>py-heap</span></div></div><div class='box pad'><h3>Pareto frontiers</h3>
+         <p class='fine'>No rival improves one measure without worsening the other.</p>
+         <dl><dt>Time × peak memory</dt><dd>cpp-sort</dd>
+         <dt>Time × package energy</dt><dd>Unavailable</dd></dl>
+         <p class='fine'>Both measures must be available for every solution.</p></div></div></div><input type='radio' name='mode' id='mode-1'>
+                <label for='mode-1'>Warm</label><div class='panel'><div class='box scroll'><table><thead><tr><th scope='col'>#</th><th scope='col'>Solution / model</th><th scope='col'>Language / stack</th><th scope='col'>Time</th><th scope='col'>Peak memory</th><th scope='col'>Elo</th></tr></thead><tbody><tr><td class='rank'>1</td><td><b><a href='#implementation-0'>cpp-sort</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O3</i></td>
+          <td class='num' data-label='Time'>1.46 ms</td>
+          <td class='num' data-label='Peak memory'>2.26 MiB</td>
+          <td class='num elo' data-label='Elo'>2,062<i>95% CI 1,971–2,165</i></td></tr><tr><td class='rank'>2</td><td><b><a href='#implementation-1'>cpp-sort-o0</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O0</i></td>
+          <td class='num' data-label='Time'>4.4 ms</td>
+          <td class='num' data-label='Peak memory'>2.28 MiB</td>
+          <td class='num elo' data-label='Elo'>1,624<i>95% CI 1,565–1,684</i></td></tr><tr><td class='rank'>3</td><td><b><a href='#implementation-3'>py-sort</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · list.sort</i></td>
+          <td class='num' data-label='Time'>3.42 ms</td>
+          <td class='num' data-label='Peak memory'>9.75 MiB</td>
+          <td class='num elo' data-label='Elo'>1,423<i>95% CI 1,344–1,473</i></td></tr><tr><td class='rank'>4</td><td><b><a href='#implementation-2'>py-heap</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · heapq</i></td>
+          <td class='num' data-label='Time'>5.88 ms</td>
+          <td class='num' data-label='Peak memory'>9.98 MiB</td>
+          <td class='num elo' data-label='Elo'>890<i>95% CI 835–919</i></td></tr></tbody></table></div><p class='fine'>Time and memory average case medians by size. Elo intervals reflect variation across cases.</p><div class='split'><div class='box pad'><h3>Time by input size · warm</h3>
+         <p class='fine'>Median of case medians. Log time scale. Sizes are evenly spaced.</p>
+         <svg class='chart' viewBox='0 0 670 210' role='img' aria-label='Median time by input size on a logarithmic time axis'><path d='M82 16H640' stroke='#d9e0d9'/><text x='73' y='20' text-anchor='end'>20.5 ms</text><path d='M82 56H640' stroke='#d9e0d9'/><text x='73' y='60' text-anchor='end'>5.51 ms</text><path d='M82 96H640' stroke='#d9e0d9'/><text x='73' y='100' text-anchor='end'>1.48 ms</text><path d='M82 136H640' stroke='#d9e0d9'/><text x='73' y='140' text-anchor='end'>397 μs</text><path d='M82 176H640' stroke='#d9e0d9'/><text x='73' y='180' text-anchor='end'>106 μs</text><text x='90.0' y='200' text-anchor='middle'>16</text><text x='268.0' y='200' text-anchor='middle'>256</text><text x='446.0' y='200' text-anchor='middle'>4096</text><text x='624.0' y='200' text-anchor='middle'>32768</text><path d='M90.00,169.61L268.00,162.46L446.00,119.77L624.00,62.37' fill='none' stroke='#00735d' stroke-width='2.3'/><circle cx='90.00' cy='169.61' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 16 · 131 μs</title></circle><circle cx='268.00' cy='162.46' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 256 · 166 μs</title></circle><circle cx='446.00' cy='119.77' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 4096 · 676 μs</title></circle><circle cx='624.00' cy='62.37' r='4.5' fill='#00735d' stroke='white'><title>cpp-sort · 32768 · 4.47 ms</title></circle><path d='M90.00,176.00L268.00,157.94L446.00,93.76L624.00,25.94' fill='none' stroke='#b1451f' stroke-width='2.3'/><circle cx='90.00' cy='176.00' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 16 · 106 μs</title></circle><circle cx='268.00' cy='157.94' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 256 · 193 μs</title></circle><circle cx='446.00' cy='93.76' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 4096 · 1.59 ms</title></circle><circle cx='624.00' cy='25.94' r='4.5' fill='#b1451f' stroke='white'><title>cpp-sort-o0 · 32768 · 14.8 ms</title></circle><path d='M90.00,154.20L268.00,149.52L446.00,100.35L624.00,38.94' fill='none' stroke='#3d57b7' stroke-width='2.3'/><circle cx='90.00' cy='154.20' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 16 · 218 μs</title></circle><circle cx='268.00' cy='149.52' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 256 · 254 μs</title></circle><circle cx='446.00' cy='100.35' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 4096 · 1.28 ms</title></circle><circle cx='624.00' cy='38.94' r='4.5' fill='#3d57b7' stroke='white'><title>py-sort · 32768 · 9.66 ms</title></circle><path d='M90.00,152.08L268.00,138.48L446.00,83.78L624.00,16.00' fill='none' stroke='#903f78' stroke-width='2.3'/><circle cx='90.00' cy='152.08' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 16 · 234 μs</title></circle><circle cx='268.00' cy='138.48' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 256 · 366 μs</title></circle><circle cx='446.00' cy='83.78' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 4096 · 2.21 ms</title></circle><circle cx='624.00' cy='16.00' r='4.5' fill='#903f78' stroke='white'><title>py-heap · 32768 · 20.5 ms</title></circle></svg><div class='legend'><span><b class='dot' style='background:#00735d'></b>cpp-sort</span><span><b class='dot' style='background:#b1451f'></b>cpp-sort-o0</span><span><b class='dot' style='background:#3d57b7'></b>py-sort</span><span><b class='dot' style='background:#903f78'></b>py-heap</span></div></div><div class='box pad'><h3>Pareto frontiers</h3>
+         <p class='fine'>No rival improves one measure without worsening the other.</p>
+         <dl><dt>Time × peak memory</dt><dd>cpp-sort</dd>
+         <dt>Time × package energy</dt><dd>Unavailable</dd></dl>
+         <p class='fine'>Both measures must be available for every solution.</p></div></div></div></section>
+<section class='block'><div class='row'><h2>Paired comparisons</h2></div><div class='box scroll'><table><thead><tr><th scope='col'>Parent → candidate</th><th scope='col'>Mode</th><th scope='col'>Before</th><th scope='col'>After</th><th scope='col'>Speedup</th><th scope='col'>Δ peak MiB</th></tr></thead><tbody><tr><td>cpp-sort-o0 → <b>cpp-sort</b><i>controlled -O0 to -O3</i></td>
+              <td>cold</td><td class='num'>8.15 ms</td>
+              <td class='num'>5.01 ms</td>
+              <td class='num'><b>1.63×</b><i>95% CI 1.46–1.77</i></td><td class='num'>-0.022</td></tr><tr><td>cpp-sort-o0 → <b>cpp-sort</b><i>controlled -O0 to -O3</i></td>
+              <td>warm</td><td class='num'>4.4 ms</td>
+              <td class='num'>1.46 ms</td>
+              <td class='num'><b>3.01×</b><i>95% CI 2.66–3.49</i></td><td class='num'>-0.0202</td></tr><tr><td>py-sort → <b>py-heap</b><i>combined implementation change</i></td>
+              <td>cold</td><td class='num'>29.9 ms</td>
+              <td class='num'>31.4 ms</td>
+              <td class='num'><b>0.95×</b><i>95% CI 0.86–1.03</i></td><td class='num'>+0.0781</td></tr><tr><td>py-sort → <b>py-heap</b><i>combined implementation change</i></td>
+              <td>warm</td><td class='num'>3.42 ms</td>
+              <td class='num'>5.88 ms</td>
+              <td class='num'><b>0.58×</b><i>95% CI 0.46–0.69</i></td><td class='num'>+0.229</td></tr></tbody></table></div><p class='fine'>Above 1× favors the candidate. Results cover all edits on matched inputs.</p></section>
+<section class='block'><div class='row'><h2>Held-out prediction</h2><p>16 training cases · 8 test cases</p></div><div class='box scroll'><table><thead><tr><th scope='col'>Mode</th><th scope='col'>Outcomes</th><th scope='col'>Ties</th><th scope='col'>Elo</th><th scope='col'>Mean latency</th><th scope='col'>Chance</th></tr></thead><tbody><tr><td>cold</td><td class='num'>48</td>
+                    <td class='num'>0</td><td class='num'>0.0352</td><td class='num'>0.0417</td><td class='num'>0.2500</td></tr><tr><td>warm</td><td class='num'>48</td>
+                    <td class='num'>0</td><td class='num'>0.0251</td><td class='num'>0.1458</td><td class='num'>0.2500</td></tr></tbody></table></div><p class='fine'>Lower Brier scores indicate better predictions. Mean latency favors the faster solution. Chance predicts 0.5. Ties earn 0.5.</p></section>
+<section class="block"><h2>Execution details</h2>
+<p class="fine">Counters show medians across requests. A dash marks incomplete data.
+Power and energy cover CPU packages. DRAM traffic spans memory controllers.</p>
+<details class='box'><summary>cpp-sort
+      <span>C++ · passed · build 1.04 s</span></summary>
+      <div class='pad' id='implementation-0'><h3>g++ · C++17 · -O3</h3>
+      <p>Parse signed integer values and apply std::sort to a contiguous vector.</p>
+      <div class='scripts'><div><small>Build script</small><pre>#!/bin/sh
+exec g++ -std=c++17 -O3 main.cpp -o solver
+</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec ./solver
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>a92ddcfe424098c4aa11611afb2b0840d40bf996a0d7ab07dcf23f2ef31c9830</code></p></div></details><details class='box'><summary>cpp-sort-o0
+      <span>C++ · passed · build 727 ms</span></summary>
+      <div class='pad' id='implementation-1'><h3>g++ · C++17 · -O0</h3>
+      <p>Compiler ablation. Only -O3 changes to -O0.</p>
+      <div class='scripts'><div><small>Build script</small><pre>#!/bin/sh
+exec g++ -std=c++17 -O0 main.cpp -o solver
+</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec ./solver
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>fdbd65af9d53b1d9691e87db9a3966a10b5a3e3eb7437aa2dcf3ecedf35b7f1b</code></p></div></details><details class='box'><summary>py-heap
+      <span>Python · passed · build 2.9 ms</span></summary>
+      <div class='pad' id='implementation-2'><h3>Python 3 · heapq</h3>
+      <p>Heapify the input and extract all values in ascending order.</p>
+      <div class='scripts'><div><small>Build script</small><pre>—</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec python3 -I main.py
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>1c18c4db64465e51818042fc824fba62452b5479a2f8e99d03e3ee38b1fa5749</code></p></div></details><details class='box'><summary>py-sort
+      <span>Python · passed · build 1.25 ms</span></summary>
+      <div class='pad' id='implementation-3'><h3>Python 3 · list.sort</h3>
+      <p>Apply the built-in list sort in place.</p>
+      <div class='scripts'><div><small>Build script</small><pre>—</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec python3 -I main.py
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>a5cdc06f73f47fefbe2f205028f43d973746e113624456653fbfd031018d539c</code></p></div></details><details class='box'><summary>Experiment and rating method</summary><div class='pad'><dl><dt>Runtime</dt><dd>local-fixtures</dd><dt>Peak memory scope</dt><dd>main process VmHWM through current response</dd><dt>Workload digest</dt><dd>c22cedffe9670fe02aed2f691a75e6c894467bb5cd0c4551e740e59201724dc3</dd><dt>Rating model</dt><dd>Bradley-Terry, 1500 pool mean, one pseudo-draw per pair</dd><dt>Tie rule</dt><dd>overlapping median +/- MAD, then peak memory for time objectives</dd><dt>Uncertainty</dt><dd>paired, bucket-stratified case bootstrap, 95% percentile</dd><dt>Bootstrap draws</dt><dd>200</dd></dl></div></details></section><footer>Azad · Ratings apply only to this workload, machine and set of opponents.</footer>
+</main></body></html>

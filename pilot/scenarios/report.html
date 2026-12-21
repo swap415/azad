@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Two Sum · Azad</title><style>
+* { box-sizing:border-box }
+:root { --ink:#142622; --muted:#536460; --paper:#fbfbf7; --line:#d9e0d9;
+  --green:#006953; --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+main,header>div { width:min(1120px,92%); margin:auto }
+header { background:var(--ink); color:#fafbf8; padding:17px 0 }
+header>div,.row { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header strong { font:600 24px/1 system-ui,sans-serif; letter-spacing:-1px }
+header small { padding-left:18px; border-left:1px solid #54645f; margin-left:6px; color:#b1e6cf }
+code,.num,pre,small { font-family:var(--mono) }
+small { font-size:12px; text-transform:uppercase; letter-spacing:1.3px; font-weight:600 }
+aside { margin-left:auto; font:12px var(--mono); max-width:52%; color:#cedad5 }
+.intro { padding:40px 0 24px }
+.intro small,.accent,a { color:var(--green) }
+a { text-underline-offset:3px; text-decoration-color:#8daba3 }
+a:hover { text-decoration-color:currentColor }
+h1,h2,h3,p { margin:0 }
+h1 { letter-spacing:-.045em; font:normal clamp(42px,6vw,74px)/1.18 Georgia,serif; margin:4px auto 10px 0 }
+h2 { font-size:24px; letter-spacing:-.7px; line-height:1.35; margin-right:auto }
+h3 { font-size:16px; margin:0 0 10px }
+p { color:var(--muted) }
+.run { display:flex; flex-wrap:wrap; gap:5px 20px; color:var(--muted); font-size:14px }
+.run b { color:var(--ink) }
+.block { margin-bottom:34px }
+.block>.row { margin-bottom:14px }
+.box { border:1px solid var(--line); border-radius:9px; background:white; overflow:hidden }
+.scroll { overflow-x:auto }
+table { width:100%; border-collapse:collapse; text-align:left; font-size:14px }
+th,td { padding:13px 16px; border-bottom:1px solid var(--line); line-height:1.4; vertical-align:middle }
+th { background:#eef1eb; white-space:nowrap; color:var(--muted); font-weight:600; font-size:12px }
+td { max-width:280px; min-width:90px }
+td.rank { min-width:42px; text-align:center; color:var(--muted) }
+td:nth-child(2) { min-width:148px }
+tbody tr:last-child td { border-bottom:0 }
+tbody tr:hover { background:#f5faf6 }
+td i { display:block; font:12px/1.45 system-ui; color:var(--muted); margin-top:3px }
+.num { text-align:right; white-space:nowrap; font-size:13px }
+.elo { font-size:18px; font-weight:bold; color:var(--green) }
+.fine { font-size:13px; margin-top:9px; color:var(--muted); line-height:1.55 }
+.error { color:#963820 }
+.notice { margin:0 0 20px; border-left:3px solid currentColor; padding:6px 16px; background:#fff4e9 }
+.switch { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.switch>h2 { padding-right:20px }
+.switch>input { position:absolute; opacity:0; width:1px; height:1px }
+.switch>label { padding:7px 15px; border-radius:20px; background:white; border:1px solid var(--line);
+  font-size:14px; font-weight:600; cursor:pointer }
+.switch>input:focus-visible+label { outline:3px solid #5487b7; outline-offset:1px }
+.switch>input:checked+label { background:var(--ink); color:white; border-color:var(--ink) }
+.panel { order:1; display:none; width:100%; padding-top:6px }
+.switch>input:checked+label+.panel { display:block }
+.split { display:grid; grid-template-columns:minmax(0,2.1fr) minmax(0,1fr); gap:16px; margin-top:18px }
+.pad { padding:20px 22px }
+.chart { width:100%; display:block; margin:12px 0; font:12px var(--mono); fill:var(--muted) }
+.legend { display:flex; flex-wrap:wrap; gap:6px 20px; font-size:13px }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px }
+dl { margin:0 }
+dt { color:var(--muted); font-size:13px; margin-top:16px }
+dd { margin:3px 0 0; font-weight:600 }
+summary { cursor:pointer; font-weight:600; padding:14px 18px }
+summary span { color:var(--muted); font-weight:400; font-size:13px; margin-left:12px }
+details { margin:10px 0 }
+details[open] summary { border-bottom:1px solid var(--line) }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0 0; font-size:13px;
+   background:#f3f6f3; padding:12px; border-radius:4px }
+.scripts { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin:16px 0 }
+.scripts>* { min-width:0 }
+footer { padding:22px 0 40px; border-top:1px solid var(--line); font-size:13px; color:var(--muted) }
+@media(max-width:760px) {
+ .split,.scripts { grid-template-columns:1fr }
+ .panel .scroll table,.panel tbody { display:block }
+ .panel thead { position:absolute; clip:rect(0 0 0 0) }
+ .panel tr { display:grid; grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);
+   border-bottom:1px solid var(--line); padding:12px 10px; row-gap:8px; align-items:center }
+ .panel td { padding:0; border:0; min-width:0; max-width:none; font-size:13px }
+ .panel td.rank { text-align:left }
+ .panel td:nth-child(2) { min-width:0; padding-right:6px }
+ .panel td:nth-child(3) { text-align:right }
+ .panel td:nth-child(4) { grid-column:2; text-align:left }
+ .panel td.num::before { content:attr(data-label); display:block; font:12px system-ui; color:var(--muted) }
+ .panel td.elo { grid-column:2/-1; text-align:left; font-size:18px }
+ .panel td.elo i { float:right; margin-top:5px }
+ .panel td.elo::before { display:inline; margin-right:8px }
+ .panel td.objective { grid-column:2/-1; text-align:left }
+ .pad { padding:16px }
+ .switch h2 { width:100% }
+ aside { margin:0; max-width:100% }
+ th,td { padding:11px 10px }
+ .intro { padding-top:28px }
+}
+@media print {
+ .switch>label,.switch>input { display:none }
+ .switch>.panel { display:block }
+ .box { break-inside:avoid }
+ .scroll { overflow:visible }
+ body { background:white }
+ td,th { padding:6px; font-size:10px; min-width:auto }
+ header { color:black }
+}
+</style></head>
+<body><header><div>
+<svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
+<path fill="#a5f3d5" d="M0 28 14 2h7L7 28zm11 0 11-20 4 7-7 13zm11 0 6-10 6 10z"/></svg>
+<strong>Azad</strong><small>Benchmark report</small><aside>two-sum-20261221T222145072288Z</aside>
+</div></header><main>
+<section class="intro"><small>demo · Problem v1</small>
+<div class="row"><h1>Two Sum</h1><b class="accent">4 / 4 passed</b></div>
+<div class="run"><b>Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz</b><span>Sizes <b>16, 256, 4096, 32768</b></span>
+<span>Cases per size <b>6</b></span>
+<span>Repeats <b>5</b></span>
+<span>Warm-ups <b>3</b></span><span>Seed <b>1717</b></span></div></section>
+<section class="switch block"><h2>Standings</h2><input type='radio' name='mode' id='mode-0' checked>
+                <label for='mode-0'>Cold</label><div class='panel'><div class='box scroll'><table><thead><tr><th scope='col'>#</th><th scope='col'>Solution / model</th><th scope='col'>Language / stack</th><th scope='col'>Time</th><th scope='col'>Peak memory</th><th scope='col'>Elo</th></tr></thead><tbody><tr><td class='rank'>1</td><td><b><a href='#implementation-0'>cpp-hash</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O3</i></td>
+          <td class='num' data-label='Time'>4.48 ms</td>
+          <td class='num' data-label='Peak memory'>2.04 MiB</td>
+          <td class='num elo' data-label='Elo'>2,085<i>95% CI 2,005–2,157</i></td></tr><tr><td class='rank'>2</td><td><b><a href='#implementation-1'>cpp-hash-o0</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O0</i></td>
+          <td class='num' data-label='Time'>7.34 ms</td>
+          <td class='num' data-label='Peak memory'>2.06 MiB</td>
+          <td class='num elo' data-label='Elo'>1,688<i>95% CI 1,658–1,729</i></td></tr><tr><td class='rank'>3</td><td><b><a href='#implementation-2'>py-hash</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · dict</i></td>
+          <td class='num' data-label='Time'>28.9 ms</td>
+          <td class='num' data-label='Peak memory'>8.23 MiB</td>
+          <td class='num elo' data-label='Elo'>1,153<i>95% CI 1,095–1,202</i></td></tr><tr><td class='rank'>4</td><td><b><a href='#implementation-3'>py-sorted</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · sorted indices</i></td>
+          <td class='num' data-label='Time'>32.2 ms</td>
+          <td class='num' data-label='Peak memory'>8.20 MiB</td>
+          <td class='num elo' data-label='Elo'>1,074<i>95% CI 1,022–1,116</i></td></tr></tbody></table></div><p class='fine'>Time and memory average case medians by size. Elo intervals reflect variation across cases.</p><div class='split'><div class='box pad'><h3>Time by input size · cold</h3>
+         <p class='fine'>Median of case medians. Log time scale. Sizes are evenly spaced.</p>
+         <svg class='chart' viewBox='0 0 670 210' role='img' aria-label='Median time by input size on a logarithmic time axis'><path d='M82 16H640' stroke='#d9e0d9'/><text x='73' y='20' text-anchor='end'>52 ms</text><path d='M82 56H640' stroke='#d9e0d9'/><text x='73' y='60' text-anchor='end'>25.2 ms</text><path d='M82 96H640' stroke='#d9e0d9'/><text x='73' y='100' text-anchor='end'>12.2 ms</text><path d='M82 136H640' stroke='#d9e0d9'/><text x='73' y='140' text-anchor='end'>5.92 ms</text><path d='M82 176H640' stroke='#d9e0d9'/><text x='73' y='180' text-anchor='end'>2.87 ms</text><text x='90.0' y='200' text-anchor='middle'>16</text><text x='268.0' y='200' text-anchor='middle'>256</text><text x='446.0' y='200' text-anchor='middle'>4096</text><text x='624.0' y='200' text-anchor='middle'>32768</text><path d='M90.00,176.00L268.00,174.52L446.00,164.57L624.00,119.10' fill='none' stroke='#00735d' stroke-width='2.3'/><circle cx='90.00' cy='176.00' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 16 · 2.87 ms</title></circle><circle cx='268.00' cy='174.52' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 256 · 2.95 ms</title></circle><circle cx='446.00' cy='164.57' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 4096 · 3.53 ms</title></circle><circle cx='624.00' cy='119.10' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 32768 · 8.04 ms</title></circle><path d='M90.00,171.76L268.00,171.37L446.00,138.66L624.00,70.22' fill='none' stroke='#b1451f' stroke-width='2.3'/><circle cx='90.00' cy='171.76' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 16 · 3.1 ms</title></circle><circle cx='268.00' cy='171.37' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 256 · 3.12 ms</title></circle><circle cx='446.00' cy='138.66' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 4096 · 5.64 ms</title></circle><circle cx='624.00' cy='70.22' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 32768 · 19.5 ms</title></circle><path d='M90.00,58.19L268.00,59.63L446.00,50.51L624.00,31.25' fill='none' stroke='#3d57b7' stroke-width='2.3'/><circle cx='90.00' cy='58.19' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 16 · 24.2 ms</title></circle><circle cx='268.00' cy='59.63' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 256 · 23.6 ms</title></circle><circle cx='446.00' cy='50.51' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 4096 · 27.8 ms</title></circle><circle cx='624.00' cy='31.25' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 32768 · 39.5 ms</title></circle><path d='M90.00,58.82L268.00,57.20L446.00,51.64L624.00,16.00' fill='none' stroke='#903f78' stroke-width='2.3'/><circle cx='90.00' cy='58.82' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 16 · 24 ms</title></circle><circle cx='268.00' cy='57.20' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 256 · 24.7 ms</title></circle><circle cx='446.00' cy='51.64' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 4096 · 27.3 ms</title></circle><circle cx='624.00' cy='16.00' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 32768 · 52 ms</title></circle></svg><div class='legend'><span><b class='dot' style='background:#00735d'></b>cpp-hash</span><span><b class='dot' style='background:#b1451f'></b>cpp-hash-o0</span><span><b class='dot' style='background:#3d57b7'></b>py-hash</span><span><b class='dot' style='background:#903f78'></b>py-sorted</span></div></div><div class='box pad'><h3>Pareto frontiers</h3>
+         <p class='fine'>No rival improves one measure without worsening the other.</p>
+         <dl><dt>Time × peak memory</dt><dd>cpp-hash</dd>
+         <dt>Time × package energy</dt><dd>Unavailable</dd></dl>
+         <p class='fine'>Both measures must be available for every solution.</p></div></div></div><input type='radio' name='mode' id='mode-1'>
+                <label for='mode-1'>Warm</label><div class='panel'><div class='box scroll'><table><thead><tr><th scope='col'>#</th><th scope='col'>Solution / model</th><th scope='col'>Language / stack</th><th scope='col'>Time</th><th scope='col'>Peak memory</th><th scope='col'>Elo</th></tr></thead><tbody><tr><td class='rank'>1</td><td><b><a href='#implementation-0'>cpp-hash</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O3</i></td>
+          <td class='num' data-label='Time'>1.09 ms</td>
+          <td class='num' data-label='Peak memory'>3.32 MiB</td>
+          <td class='num elo' data-label='Elo'>1,858<i>95% CI 1,829–1,891</i></td></tr><tr><td class='rank'>2</td><td><b><a href='#implementation-1'>cpp-hash-o0</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O0</i></td>
+          <td class='num' data-label='Time'>4.37 ms</td>
+          <td class='num' data-label='Peak memory'>3.32 MiB</td>
+          <td class='num elo' data-label='Elo'>1,543<i>95% CI 1,483–1,595</i></td></tr><tr><td class='rank'>3</td><td><b><a href='#implementation-2'>py-hash</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · dict</i></td>
+          <td class='num' data-label='Time'>3.05 ms</td>
+          <td class='num' data-label='Peak memory'>12.20 MiB</td>
+          <td class='num elo' data-label='Elo'>1,340<i>95% CI 1,272–1,400</i></td></tr><tr><td class='rank'>4</td><td><b><a href='#implementation-3'>py-sorted</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · sorted indices</i></td>
+          <td class='num' data-label='Time'>6.22 ms</td>
+          <td class='num' data-label='Peak memory'>10.75 MiB</td>
+          <td class='num elo' data-label='Elo'>1,259<i>95% CI 1,203–1,312</i></td></tr></tbody></table></div><p class='fine'>Time and memory average case medians by size. Elo intervals reflect variation across cases.</p><div class='split'><div class='box pad'><h3>Time by input size · warm</h3>
+         <p class='fine'>Median of case medians. Log time scale. Sizes are evenly spaced.</p>
+         <svg class='chart' viewBox='0 0 670 210' role='img' aria-label='Median time by input size on a logarithmic time axis'><path d='M82 16H640' stroke='#d9e0d9'/><text x='73' y='20' text-anchor='end'>21.5 ms</text><path d='M82 56H640' stroke='#d9e0d9'/><text x='73' y='60' text-anchor='end'>6.03 ms</text><path d='M82 96H640' stroke='#d9e0d9'/><text x='73' y='100' text-anchor='end'>1.69 ms</text><path d='M82 136H640' stroke='#d9e0d9'/><text x='73' y='140' text-anchor='end'>474 μs</text><path d='M82 176H640' stroke='#d9e0d9'/><text x='73' y='180' text-anchor='end'>133 μs</text><text x='90.0' y='200' text-anchor='middle'>16</text><text x='268.0' y='200' text-anchor='middle'>256</text><text x='446.0' y='200' text-anchor='middle'>4096</text><text x='624.0' y='200' text-anchor='middle'>32768</text><path d='M90.00,176.00L268.00,174.57L446.00,133.04L624.00,72.70' fill='none' stroke='#00735d' stroke-width='2.3'/><circle cx='90.00' cy='176.00' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 16 · 133 μs</title></circle><circle cx='268.00' cy='174.57' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 256 · 139 μs</title></circle><circle cx='446.00' cy='133.04' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 4096 · 521 μs</title></circle><circle cx='624.00' cy='72.70' r='4.5' fill='#00735d' stroke='white'><title>cpp-hash · 32768 · 3.55 ms</title></circle><path d='M90.00,170.64L268.00,148.33L446.00,97.12L624.00,22.32' fill='none' stroke='#b1451f' stroke-width='2.3'/><circle cx='90.00' cy='170.64' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 16 · 158 μs</title></circle><circle cx='268.00' cy='148.33' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 256 · 320 μs</title></circle><circle cx='446.00' cy='97.12' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 4096 · 1.63 ms</title></circle><circle cx='624.00' cy='22.32' r='4.5' fill='#b1451f' stroke='white'><title>cpp-hash-o0 · 32768 · 17.6 ms</title></circle><path d='M90.00,163.61L268.00,153.88L446.00,97.35L624.00,37.55' fill='none' stroke='#3d57b7' stroke-width='2.3'/><circle cx='90.00' cy='163.61' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 16 · 197 μs</title></circle><circle cx='268.00' cy='153.88' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 256 · 269 μs</title></circle><circle cx='446.00' cy='97.35' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 4096 · 1.62 ms</title></circle><circle cx='624.00' cy='37.55' r='4.5' fill='#3d57b7' stroke='white'><title>py-hash · 32768 · 10.8 ms</title></circle><path d='M90.00,155.56L268.00,147.04L446.00,84.80L624.00,16.00' fill='none' stroke='#903f78' stroke-width='2.3'/><circle cx='90.00' cy='155.56' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 16 · 255 μs</title></circle><circle cx='268.00' cy='147.04' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 256 · 334 μs</title></circle><circle cx='446.00' cy='84.80' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 4096 · 2.41 ms</title></circle><circle cx='624.00' cy='16.00' r='4.5' fill='#903f78' stroke='white'><title>py-sorted · 32768 · 21.5 ms</title></circle></svg><div class='legend'><span><b class='dot' style='background:#00735d'></b>cpp-hash</span><span><b class='dot' style='background:#b1451f'></b>cpp-hash-o0</span><span><b class='dot' style='background:#3d57b7'></b>py-hash</span><span><b class='dot' style='background:#903f78'></b>py-sorted</span></div></div><div class='box pad'><h3>Pareto frontiers</h3>
+         <p class='fine'>No rival improves one measure without worsening the other.</p>
+         <dl><dt>Time × peak memory</dt><dd>cpp-hash</dd>
+         <dt>Time × package energy</dt><dd>Unavailable</dd></dl>
+         <p class='fine'>Both measures must be available for every solution.</p></div></div></div><input type='radio' name='mode' id='mode-2'>
+                <label for='mode-2'>One cold request in ten</label><div class='panel'><h3>Policy · One cold request in ten · minimize wall_ns</h3><p class='fine'>Modes &nbsp;cold 0.1 · warm 0.9</p><p class='fine'>Bucket weights &nbsp;16 0.25 · 256 0.25 · 32768 0.25 · 4096 0.25</p><div class='box scroll'><table><thead><tr><th scope='col'>#</th><th scope='col'>Solution / model</th><th scope='col'>Language / stack</th><th scope='col'>Time</th><th scope='col'>Peak memory</th><th scope='col'>Elo</th></tr></thead><tbody><tr><td class='rank'>1</td><td><b><a href='#implementation-0'>cpp-hash</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O3</i></td>
+          <td class='num' data-label='Time'>1.43 ms</td>
+          <td class='num' data-label='Peak memory'>3.19 MiB</td>
+          <td class='num elo' data-label='Elo'>1,869<i>95% CI 1,839–1,902</i></td></tr><tr><td class='rank'>2</td><td><b><a href='#implementation-1'>cpp-hash-o0</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O0</i></td>
+          <td class='num' data-label='Time'>4.66 ms</td>
+          <td class='num' data-label='Peak memory'>3.20 MiB</td>
+          <td class='num elo' data-label='Elo'>1,551<i>95% CI 1,492–1,600</i></td></tr><tr><td class='rank'>3</td><td><b><a href='#implementation-2'>py-hash</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · dict</i></td>
+          <td class='num' data-label='Time'>5.63 ms</td>
+          <td class='num' data-label='Peak memory'>11.81 MiB</td>
+          <td class='num elo' data-label='Elo'>1,330<i>95% CI 1,264–1,383</i></td></tr><tr><td class='rank'>4</td><td><b><a href='#implementation-3'>py-sorted</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · sorted indices</i></td>
+          <td class='num' data-label='Time'>8.82 ms</td>
+          <td class='num' data-label='Peak memory'>10.49 MiB</td>
+          <td class='num elo' data-label='Elo'>1,250<i>95% CI 1,196–1,300</i></td></tr></tbody></table></div><p class='fine'>Time and memory average case medians by size. Elo intervals reflect variation across cases.</p></div><input type='radio' name='mode' id='mode-3'>
+                <label for='mode-3'>Warm within 16 MiB</label><div class='panel'><h3>Policy · Warm within 16 MiB · minimize wall_ns</h3><p class='fine'>Modes &nbsp;warm 1</p><p class='fine'>Bucket weights &nbsp;16 0.25 · 256 0.25 · 32768 0.25 · 4096 0.25</p><p class='fine'>Limits &nbsp;peak_bytes 1.678e+07</p><div class='box scroll'><table><thead><tr><th scope='col'>#</th><th scope='col'>Solution / model</th><th scope='col'>Language / stack</th><th scope='col'>Time</th><th scope='col'>Peak memory</th><th scope='col'>Elo</th></tr></thead><tbody><tr><td class='rank'>1</td><td><b><a href='#implementation-0'>cpp-hash</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O3</i></td>
+          <td class='num' data-label='Time'>1.09 ms</td>
+          <td class='num' data-label='Peak memory'>3.32 MiB</td>
+          <td class='num elo' data-label='Elo'>1,858<i>95% CI 1,829–1,891</i></td></tr><tr><td class='rank'>2</td><td><b><a href='#implementation-1'>cpp-hash-o0</a></b><i>Reviewed fixture</i></td>
+          <td>C++<i>g++ · C++17 · -O0</i></td>
+          <td class='num' data-label='Time'>4.37 ms</td>
+          <td class='num' data-label='Peak memory'>3.32 MiB</td>
+          <td class='num elo' data-label='Elo'>1,543<i>95% CI 1,483–1,595</i></td></tr><tr><td class='rank'>3</td><td><b><a href='#implementation-2'>py-hash</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · dict</i></td>
+          <td class='num' data-label='Time'>3.05 ms</td>
+          <td class='num' data-label='Peak memory'>12.20 MiB</td>
+          <td class='num elo' data-label='Elo'>1,340<i>95% CI 1,272–1,400</i></td></tr><tr><td class='rank'>4</td><td><b><a href='#implementation-3'>py-sorted</a></b><i>Reviewed fixture</i></td>
+          <td>Python<i>Python 3 · sorted indices</i></td>
+          <td class='num' data-label='Time'>6.22 ms</td>
+          <td class='num' data-label='Peak memory'>10.75 MiB</td>
+          <td class='num elo' data-label='Elo'>1,259<i>95% CI 1,203–1,312</i></td></tr></tbody></table></div><p class='fine'>Time and memory average case medians by size. Elo intervals reflect variation across cases.</p></div><input type='radio' name='mode' id='mode-4'>
+                <label for='mode-4'>Fewest warm cycles</label><div class='panel'><h3>Policy · Fewest warm cycles · minimize cycles</h3><p class='fine'>Modes &nbsp;warm 1</p><p class='fine'>Bucket weights &nbsp;16 0.25 · 256 0.25 · 32768 0.25 · 4096 0.25</p><p>No eligible solutions.</p><p class='fine error'>cpp-hash excluded · missing cycles</p><p class='fine error'>cpp-hash-o0 excluded · missing cycles</p><p class='fine error'>py-hash excluded · missing cycles</p><p class='fine error'>py-sorted excluded · missing cycles</p></div></section>
+<section class='block'><div class='row'><h2>Paired comparisons</h2></div><div class='box scroll'><table><thead><tr><th scope='col'>Parent → candidate</th><th scope='col'>Mode</th><th scope='col'>Before</th><th scope='col'>After</th><th scope='col'>Speedup</th><th scope='col'>Δ peak MiB</th></tr></thead><tbody><tr><td>cpp-hash-o0 → <b>cpp-hash</b><i>controlled -O0 to -O3</i></td>
+              <td>cold</td><td class='num'>7.34 ms</td>
+              <td class='num'>4.48 ms</td>
+              <td class='num'><b>1.64×</b><i>95% CI 1.43–1.87</i></td><td class='num'>-0.0228</td></tr><tr><td>cpp-hash-o0 → <b>cpp-hash</b><i>controlled -O0 to -O3</i></td>
+              <td>warm</td><td class='num'>4.37 ms</td>
+              <td class='num'>1.09 ms</td>
+              <td class='num'><b>4.00×</b><i>95% CI 3.14–4.90</i></td><td class='num'>-0.00146</td></tr><tr><td>py-hash → <b>py-sorted</b><i>combined implementation change</i></td>
+              <td>cold</td><td class='num'>28.9 ms</td>
+              <td class='num'>32.2 ms</td>
+              <td class='num'><b>0.90×</b><i>95% CI 0.84–0.94</i></td><td class='num'>-0.0369</td></tr><tr><td>py-hash → <b>py-sorted</b><i>combined implementation change</i></td>
+              <td>warm</td><td class='num'>3.05 ms</td>
+              <td class='num'>6.22 ms</td>
+              <td class='num'><b>0.49×</b><i>95% CI 0.37–0.64</i></td><td class='num'>-1.45</td></tr></tbody></table></div><p class='fine'>Above 1× favors the candidate. Results cover all edits on matched inputs.</p></section>
+<section class='block'><div class='row'><h2>Held-out prediction</h2><p>16 training cases · 8 test cases</p></div><div class='box scroll'><table><thead><tr><th scope='col'>Mode</th><th scope='col'>Outcomes</th><th scope='col'>Ties</th><th scope='col'>Elo</th><th scope='col'>Mean latency</th><th scope='col'>Chance</th></tr></thead><tbody><tr><td>cold</td><td class='num'>48</td>
+                    <td class='num'>2</td><td class='num'>0.0483</td><td class='num'>0.0729</td><td class='num'>0.2396</td></tr><tr><td>warm</td><td class='num'>48</td>
+                    <td class='num'>2</td><td class='num'>0.1114</td><td class='num'>0.1771</td><td class='num'>0.2396</td></tr></tbody></table></div><p class='fine'>Lower Brier scores indicate better predictions. Mean latency favors the faster solution. Chance predicts 0.5. Ties earn 0.5.</p></section>
+<section class="block"><h2>Execution details</h2>
+<p class="fine">Counters show medians across requests. A dash marks incomplete data.
+Power and energy cover CPU packages. DRAM traffic spans memory controllers.</p>
+<details class='box'><summary>cpp-hash
+      <span>C++ · passed · build 922 ms</span></summary>
+      <div class='pad' id='implementation-0'><h3>g++ · C++17 · -O3</h3>
+      <p>Use an unordered map and 64-bit complement arithmetic to handle every signed 32-bit input.</p>
+      <div class='scripts'><div><small>Build script</small><pre>#!/bin/sh
+exec g++ -std=c++17 -O3 main.cpp -o solver
+</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec ./solver
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>d11bac0d286eebe19421eb7260ca8378411fd7edd6bc2065a201861418b979d0</code></p></div></details><details class='box'><summary>cpp-hash-o0
+      <span>C++ · passed · build 835 ms</span></summary>
+      <div class='pad' id='implementation-1'><h3>g++ · C++17 · -O0</h3>
+      <p>Compiler ablation. Only -O3 changes to -O0.</p>
+      <div class='scripts'><div><small>Build script</small><pre>#!/bin/sh
+exec g++ -std=c++17 -O0 main.cpp -o solver
+</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec ./solver
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>bf8c9dd578da323d706228b11ac57f9abeae18d677c613ce129e6650b340366f</code></p></div></details><details class='box'><summary>py-hash
+      <span>Python · passed · build 2.69 ms</span></summary>
+      <div class='pad' id='implementation-2'><h3>Python 3 · dict</h3>
+      <p>Look up the complement before recording each index in a dictionary.</p>
+      <div class='scripts'><div><small>Build script</small><pre>—</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec python3 -I main.py
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>7c3831655b38b5704db75c57e25c9b7dcafd0532eef6e539b9e877d2b59cabc5</code></p></div></details><details class='box'><summary>py-sorted
+      <span>Python · passed · build 1.43 ms</span></summary>
+      <div class='pad' id='implementation-3'><h3>Python 3 · sorted indices</h3>
+      <p>Sort the original indices by value and scan from the two ends.</p>
+      <div class='scripts'><div><small>Build script</small><pre>—</pre></div>
+      <div><small>Run script</small><pre>#!/bin/sh
+exec python3 -I main.py
+</pre></div></div>
+      <p class='fine'>Hardware counters unavailable or incomplete.</p><p class='fine'>Digest <code>d2a944c804fab37423cc2180646b7c8361a059076edb26c329e8f095a4702aaf</code></p></div></details><details class='box'><summary>Experiment and rating method</summary><div class='pad'><dl><dt>Runtime</dt><dd>local-fixtures</dd><dt>Peak memory scope</dt><dd>main process VmHWM through current response</dd><dt>Workload digest</dt><dd>b7985592e3a21d2f0ee4c450361f4a518127a2ac8b3fe40e745c05699666eb1e</dd><dt>Rating model</dt><dd>Bradley-Terry, 1500 pool mean, one pseudo-draw per pair</dd><dt>Tie rule</dt><dd>overlapping median +/- MAD, then peak memory for time objectives</dd><dt>Uncertainty</dt><dd>paired, bucket-stratified case bootstrap, 95% percentile</dd><dt>Bootstrap draws</dt><dd>200</dd></dl></div></details></section><footer>Azad · Ratings apply only to this workload, machine and set of opponents.</footer>
+</main></body></html>

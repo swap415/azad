@@ -18,6 +18,7 @@ python3 -m azad compare runs/first cpp-hash-o0 cpp-hash
 
 - Open `runs/first/report.html` offline. Use a fresh directory for each run.
 - Use the C++ pair to isolate the flag. Use the Python pair to compare algorithms.
+- In the [pilot](pilot/README.md), `-O3` sped up Two Sum **1.64× cold** and **4.00× warm** on one shared CPU.
 
 ## Interpret the numbers
 
