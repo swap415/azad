@@ -1,0 +1,17 @@
+[
+  {
+    "name": "One cold request in ten",
+    "mode_weights": {"cold": 1, "warm": 9},
+    "objective": "wall_ns"
+  },
+  {
+    "name": "Warm within 16 MiB",
+    "mode": "warm",
+    "limits": {"peak_bytes": 16777216}
+  },
+  {
+    "name": "Fewest warm cycles",
+    "mode": "warm",
+    "objective": "cycles"
+  }
+]
