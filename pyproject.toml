@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "azad-bench"
+version = "0.1.0"
+description = "Compare programs on identical inputs"
+requires-python = ">=3.11"
+dependencies = []
+readme = "README.md"
+
+[project.scripts]
+azad = "azad.cli:main"
+
+[tool.setuptools]
+packages = ["azad"]
+
+[tool.setuptools.package-data]
+azad = ["fixtures/*/*/*"]
