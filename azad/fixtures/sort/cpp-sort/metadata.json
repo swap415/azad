@@ -1,0 +1,5 @@
+{
+  "language": "C++",
+  "stack": "g++ · C++17 · -O3",
+  "description": "Parse signed integer values and apply std::sort to a contiguous vector."
+}

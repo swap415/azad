@@ -1,0 +1,6 @@
+{
+  "language": "Python",
+  "stack": "Python 3 · sorted indices",
+  "description": "Sort the original indices by value and scan from the two ends.",
+  "parent": "py-hash"
+}

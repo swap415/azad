@@ -1,0 +1,5 @@
+{
+  "language": "C++",
+  "stack": "g++ · C++17 · -O3",
+  "description": "Use an unordered map and 64-bit complement arithmetic to handle every signed 32-bit input."
+}

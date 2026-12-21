@@ -1,0 +1,6 @@
+{
+  "language": "Python",
+  "stack": "Python 3 · heapq",
+  "description": "Heapify the input and extract all values in ascending order.",
+  "parent": "py-sort"
+}
