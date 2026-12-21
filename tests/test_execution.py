@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from azad import execution as ex
+from azad import benchmark, execution as ex
 from azad.problems import PROBLEMS
 
 
@@ -135,12 +135,15 @@ class PackagingTests(unittest.TestCase):
         with self.assertRaisesRegex(ex.Failure, "invalid_package"):
             ex.package(self.source)
 
-    def test_local_worker_rejects_external_sources(self):
+    def test_local_worker_rejects_external_sources_and_generated_tracks(self):
         worker = ex.FixtureWorker(0, {})
         with self.assertRaises(ex.WorkerError):
             worker.build(self.source, b"", self.source / "target")
         with self.assertRaises(ex.WorkerError):
             worker.open(ex.Artifact(archive=b"unknown"))
+        with self.assertRaises(ex.WorkerError):
+            benchmark.evaluate(PROBLEMS["sort"], benchmark.Design(), worker,
+                               [{"id": "trial", "track": "free"}], "test")
 
     def test_controlled_ablation_changes_only_the_optimization_flag(self):
         source = ex.FIXTURES / "sort" / "cpp-sort"
@@ -271,3 +274,87 @@ class ImageWorkerTests(unittest.TestCase):
                     inspect.assert_called_once()
                     monitor.assert_called_once_with(123, energy=True)
                     self.assertEqual(stats["peak_bytes"], 8192)
+
+
+class BenchmarkTests(unittest.TestCase):
+    @staticmethod
+    def recording_worker(problem, sessions):
+        @contextmanager
+        def open_session(name):
+            requests = []
+            if name != "bad":
+                sessions.append(requests)
+
+            def request(data):
+                requests.append(data)
+                # Only a warm process ever sees a second request.
+                answer = [] if name == "bad" and len(requests) == 2 else problem.reference(data)
+                return answer, {"wall_ns": len(requests)}
+
+            yield SimpleNamespace(request=request)
+
+        return SimpleNamespace(open=open_session)
+
+    def test_feedback_builds_and_checks_only_public_examples(self):
+        problem = PROBLEMS["sort"]
+        inputs = []
+
+        @contextmanager
+        def open_session(artifact):
+            def request(data):
+                inputs.append(data)
+                return problem.reference(data), {"wall_ns": 32, "peak_bytes": None}
+
+            yield SimpleNamespace(request=request)
+
+        worker = SimpleNamespace(build=Mock(return_value=ex.Artifact()), open=open_session)
+        info = benchmark.feedback(worker, problem, ex.FIXTURES / "sort" / "py-sort")
+        self.assertEqual(inputs, [example["input"] for example in problem.examples])
+        self.assertEqual(info["status"], "passed")
+        self.assertEqual(info["passed"], len(inputs))
+        self.assertNotIn("answers", info)
+
+    def test_warmup_inputs_disjoint_even_for_repeated_extremes(self):
+        # Distinct PRNG streams alone can still produce identical tiny arrays.
+        for slug, seed in [("two-sum", 16), ("sort", 43)]:
+            with self.subTest(problem=slug):
+                problem = PROBLEMS[slug]
+                design = benchmark.Design((2,), samples=3, repeats=1, seed=seed, warmups=3)
+                cases = problem.generate(seed, [2], 3)
+                sessions = []
+                worker = self.recording_worker(problem, sessions)
+                info = {"test": {"verified_observations": 0}}
+                benchmark._measure(problem, design, cases, worker, {"test": "test"}, info, {})
+                stream, = [batch for batch in sessions if len(batch) > 1]
+                self.assertEqual(len(stream), design.warmups + len(cases))
+                self.assertCountEqual(stream[design.warmups:], [case.data for case in cases])
+                for warmup in stream[:design.warmups]:
+                    self.assertNotIn(warmup, stream[design.warmups:])
+
+    def test_balanced_modes_warmups_and_full_trace_exclusion(self):
+        problem = PROBLEMS["sort"]
+        design = benchmark.Design((8, 16), samples=2, repeats=2, seed=9, warmups=2)
+        cases = problem.generate(9, [8, 16], 2)
+        sessions = []
+        worker = self.recording_worker(problem, sessions)
+        artifacts = {"bad": "bad", "good": "good"}
+        info = {name: {"status": "passed", "verified_observations": 0} for name in artifacts}
+        evidence = {}
+        rows = benchmark._measure(problem, design, cases, worker, artifacts, info, evidence)
+        self.assertEqual({r["answer"] for r in rows}, set(evidence))
+        self.assertCountEqual(evidence.values(), [problem.reference(c.data) for c in cases])
+        self.assertEqual(info["bad"]["status"], "wrong_answer")
+        self.assertEqual(info["bad"]["failure_mode"], "warm")
+        self.assertEqual({row["solution"] for row in rows}, {"good"})
+        self.assertEqual(len(sessions), (len(cases) + 1) * design.repeats)
+        self.assertEqual(len(rows), 2 * len(cases) * design.repeats)
+        for session in sessions:
+            if len(session) > 1:
+                self.assertEqual([len(c["nums"]) for c in session[:2]], [16, 16])
+                self.assertCountEqual(session[2:], [case.data for case in cases])
+        for repeat in range(design.repeats):
+            for mode in ("cold", "warm"):
+                batch = [r for r in rows if r["mode"] == mode and r["repeat"] == repeat]
+                self.assertCountEqual([r["case_id"] for r in batch], [c.id for c in cases])
+                expected = [1] * len(cases) if mode == "cold" else [3, 4, 5, 6]
+                self.assertCountEqual([r["wall_ns"] for r in batch], expected)
