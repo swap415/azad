@@ -1,0 +1,12 @@
+{
+  "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+  "api_key_env": null,
+  "models": ["replace-with-local-model-id"],
+  "tracks": ["free", "matched-python", "matched-cpp"],
+  "toolchains": "CPython 3 and g++ supporting C++17, standard libraries, /bin/sh.",
+  "trials": 2,
+  "attempts": 3,
+  "seed": 42,
+  "max_tokens": 4096,
+  "timeout_s": 90
+}
